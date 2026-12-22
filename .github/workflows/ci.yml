@@ -1,0 +1,48 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [22, 24]
+
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js ${{ matrix.node-version }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node-version }}
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Comprobar tipos (TypeScript)
+        run: npm run typecheck
+
+      - name: Ejecutar pruebas (Vitest)
+        run: npm test
+
+      - name: Compilar a docs/js
+        run: npm run build
+
+      - name: Verificar que docs/js está al día
+        run: |
+          estado="$(git status --porcelain docs/js)"
+          if [ -n "$estado" ]; then
+            echo "docs/js no está actualizado:"
+            echo "$estado"
+            exit 1
+          fi

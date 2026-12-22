@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>pregunta-docs-web · RAG con citas al párrafo exacto</title>
+    <meta
+      name="description"
+      content="Versión web de pregunta-docs: búsqueda BM25 local y respuestas con citas al párrafo exacto en el navegador."
+    />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self'; style-src 'self'; connect-src https://api.anthropic.com; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'self'"
+    />
+    <link rel="stylesheet" href="./estilos.css" />
+  </head>
+  <body>
+    <a id="saltar-contenido" class="saltar-contenido" href="#contenido-principal">
+      Saltar al contenido principal
+    </a>
+
+    <header class="cabecera">
+      <div class="contenedor cabecera-interior">
+        <div>
+          <h1 class="marca">pregunta-docs-web</h1>
+          <p id="app-subtitulo" class="subtitulo">
+            Búsqueda local con BM25 y respuestas con citas al párrafo exacto, ejecutándose por
+            completo en tu navegador.
+          </p>
+        </div>
+        <nav class="cabecera-acciones" aria-label="Idioma y enlaces">
+          <button id="btn-idioma" type="button" class="btn btn-secundario">English</button>
+          <a
+            id="enlace-python"
+            class="btn btn-secundario"
+            href="https://github.com/Gaap72/pregunta-docs"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Versión en Python
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <main id="contenido-principal" class="contenedor rejilla-principal">
+      <!-- Panel 1: Documentos -->
+      <section class="panel" aria-labelledby="titulo-documentos">
+        <div class="panel-cabecera">
+          <h2 id="titulo-documentos">1. Documentos</h2>
+          <p id="resumen-corpus" class="insignia-suave" aria-live="polite"></p>
+        </div>
+        <p id="ayuda-documentos" class="texto-tenue"></p>
+
+        <div class="acciones-documentos">
+          <input
+            id="input-archivos"
+            class="visualmente-oculto"
+            type="file"
+            accept=".md,.markdown,.txt,text/markdown,text/plain"
+            multiple
+          />
+          <label id="label-subir-archivos" class="btn btn-primario" for="input-archivos">
+            Elegir archivos (.md, .txt)
+          </label>
+          <button id="btn-restaurar-ejemplos" type="button" class="btn btn-secundario">
+            Restaurar ejemplos
+          </button>
+        </div>
+
+        <details class="bloque-pegar">
+          <summary id="summary-pegar">O pegar texto manualmente</summary>
+          <form id="form-pegar" class="formulario-apilado">
+            <div class="campo">
+              <label id="label-pegar-nombre" for="input-pegar-nombre">Nombre del documento</label>
+              <input
+                id="input-pegar-nombre"
+                type="text"
+                autocomplete="off"
+                placeholder="por-ejemplo-notas.md"
+              />
+            </div>
+            <div class="campo">
+              <label id="label-pegar-contenido" for="input-pegar-contenido">
+                Contenido en Markdown o texto plano
+              </label>
+              <textarea
+                id="input-pegar-contenido"
+                rows="5"
+                placeholder="# Título&#10;&#10;Escribe o pega aquí tus párrafos..."
+              ></textarea>
+            </div>
+            <div>
+              <button id="btn-anadir-texto" type="submit" class="btn btn-primario">
+                Añadir documento
+              </button>
+            </div>
+          </form>
+        </details>
+
+        <div id="alerta-documentos" class="alerta" role="alert" hidden></div>
+
+        <ul id="lista-documentos" class="lista-documentos"></ul>
+      </section>
+
+      <!-- Panel 2: Búsqueda BM25 -->
+      <section class="panel" aria-labelledby="titulo-busqueda">
+        <h2 id="titulo-busqueda">2. Buscar en los fragmentos (BM25)</h2>
+
+        <form id="form-busqueda" class="barra-busqueda" role="search">
+          <div class="campo campo-flexible">
+            <label id="label-busqueda" for="input-busqueda">Términos de búsqueda</label>
+            <input
+              id="input-busqueda"
+              type="search"
+              autocomplete="off"
+              placeholder="Ej.: descalcificación, plan gratuito, clave API..."
+            />
+          </div>
+          <div class="grupo-botones">
+            <button id="btn-buscar" type="submit" class="btn btn-primario">Buscar</button>
+            <button id="btn-limpiar-busqueda" type="button" class="btn btn-secundario">
+              Limpiar
+            </button>
+          </div>
+        </form>
+
+        <p id="resumen-busqueda" class="texto-tenue" aria-live="polite"></p>
+        <div id="resultados-busqueda" class="resultados-busqueda"></div>
+      </section>
+
+      <!-- Panel 3: Preguntar a Claude + Modo demo -->
+      <section class="panel panel-ancho" aria-labelledby="titulo-claude">
+        <h2 id="titulo-claude">3. Preguntar a Claude con citas</h2>
+
+        <div id="caja-demo" class="caja-demo">
+          <h3 id="demo-titulo" class="demo-titulo">Modo demo sin clave API</h3>
+          <p id="demo-descripcion" class="texto-tenue"></p>
+          <div id="lista-demo" class="lista-demo"></div>
+        </div>
+
+        <div class="rejilla-config-claude">
+          <div class="campo">
+            <label id="label-clave-api" for="input-clave-api">
+              Clave API de Anthropic (opcional para modo demo)
+            </label>
+            <div class="fila-clave">
+              <input
+                id="input-clave-api"
+                type="password"
+                autocomplete="new-password"
+                autocapitalize="off"
+                autocorrect="off"
+                spellcheck="false"
+                data-lpignore="true"
+                data-1p-ignore="true"
+                placeholder="sk-ant-..."
+              />
+              <button id="btn-toggle-clave" type="button" class="btn btn-secundario">
+                Mostrar
+              </button>
+              <button id="btn-borrar-clave" type="button" class="btn btn-secundario">
+                Borrar de memoria
+              </button>
+            </div>
+          </div>
+
+          <div class="campo">
+            <label id="label-modelo" for="select-modelo">Modelo de Claude</label>
+            <select id="select-modelo">
+              <option id="opcion-sonnet" value="claude-sonnet-5-6" selected>
+                claude-sonnet-5-6 (por defecto)
+              </option>
+              <option id="opcion-haiku" value="claude-haiku-5-5">
+                claude-haiku-5-5 (más barato)
+              </option>
+            </select>
+          </div>
+        </div>
+
+        <aside class="caja-privacidad" aria-labelledby="privacidad-titulo">
+          <strong id="privacidad-titulo">Privacidad de tu clave</strong>
+          <p id="privacidad-texto"></p>
+        </aside>
+
+        <form id="form-claude" class="formulario-apilado">
+          <div class="campo">
+            <label id="label-pregunta" for="input-pregunta">
+              Tu pregunta sobre los documentos
+            </label>
+            <textarea
+              id="input-pregunta"
+              rows="3"
+              placeholder="¿Qué quieres saber de los documentos cargados?"
+            ></textarea>
+          </div>
+
+          <div>
+            <button id="btn-preguntar" type="submit" class="btn btn-primario">
+              Preguntar a Claude
+            </button>
+          </div>
+        </form>
+
+        <div id="alerta-claude" class="alerta" role="alert" hidden></div>
+
+        <div id="panel-respuesta" class="panel-respuesta" aria-live="polite" hidden></div>
+      </section>
+    </main>
+
+    <footer class="pie">
+      <div class="contenedor">
+        <p id="pie-texto"></p>
+      </div>
+    </footer>
+
+    <script type="module" src="./js/app.js"></script>
+  </body>
+</html>

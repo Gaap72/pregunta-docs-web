@@ -1,0 +1,103 @@
+/**
+ * Índice y búsqueda Okapi BM25 propio (k1 = 1.5, b = 0.75) sobre fragmentos.
+ * Usa IDF no negativo ln(1 + (N - df + 0.5) / (df + 0.5)) para mantener
+ * puntuaciones estables incluso en colecciones pequeñas de 2 o 3 documentos.
+ */
+import { tokenizar } from "./tokenize.js";
+export const BM25_K1_POR_DEFECTO = 1.5;
+export const BM25_B_POR_DEFECTO = 0.75;
+export class IndiceBM25 {
+    k1;
+    b;
+    documentos = [];
+    frecuenciaDocumentos = new Map();
+    longitudMedia;
+    constructor(fragmentos, opciones = {}) {
+        this.k1 = opciones.k1 ?? BM25_K1_POR_DEFECTO;
+        this.b = opciones.b ?? BM25_B_POR_DEFECTO;
+        let sumaLongitudes = 0;
+        for (const fragmento of fragmentos) {
+            const textoIndexable = `${fragmento.titulo}\n${fragmento.textoCompleto}`;
+            const tokens = tokenizar(textoIndexable);
+            const frecuencias = new Map();
+            for (const token of tokens) {
+                frecuencias.set(token, (frecuencias.get(token) ?? 0) + 1);
+            }
+            for (const termino of frecuencias.keys()) {
+                this.frecuenciaDocumentos.set(termino, (this.frecuenciaDocumentos.get(termino) ?? 0) + 1);
+            }
+            sumaLongitudes += tokens.length;
+            this.documentos.push({
+                fragmento,
+                frecuencias,
+                longitud: tokens.length,
+            });
+        }
+        this.longitudMedia =
+            this.documentos.length > 0 ? sumaLongitudes / this.documentos.length : 0;
+    }
+    get totalFragmentos() {
+        return this.documentos.length;
+    }
+    /**
+     * Calcula la frecuencia inversa de documento (IDF) de una raíz.
+     */
+    calcularIdf(termino) {
+        const n = this.documentos.length;
+        const df = this.frecuenciaDocumentos.get(termino) ?? 0;
+        if (n === 0 || df === 0) {
+            return 0;
+        }
+        return Math.log((n - df + 0.5) / (df + 0.5) + 1);
+    }
+    /**
+     * Busca los fragmentos más relevantes para la consulta ordenados por puntuación BM25.
+     */
+    buscar(consulta, limite = 5) {
+        if (this.documentos.length === 0 || limite <= 0) {
+            return [];
+        }
+        const tokensConsulta = tokenizar(consulta);
+        if (tokensConsulta.length === 0) {
+            return [];
+        }
+        const resultados = [];
+        const avgdl = this.longitudMedia || 1;
+        for (let idx = 0; idx < this.documentos.length; idx++) {
+            const doc = this.documentos[idx];
+            if (!doc || doc.longitud === 0) {
+                continue;
+            }
+            let puntuacion = 0;
+            const coincidentes = new Set();
+            for (const termino of tokensConsulta) {
+                const tf = doc.frecuencias.get(termino) ?? 0;
+                if (tf === 0) {
+                    continue;
+                }
+                const idf = this.calcularIdf(termino);
+                const numerador = tf * (this.k1 + 1);
+                const denominador = tf + this.k1 * (1 - this.b + (this.b * doc.longitud) / avgdl);
+                puntuacion += idf * (numerador / denominador);
+                coincidentes.add(termino);
+            }
+            if (puntuacion > 0) {
+                resultados.push({
+                    resultado: {
+                        fragmento: doc.fragmento,
+                        puntuacion,
+                        terminosCoincidentes: Array.from(coincidentes),
+                    },
+                    ordenOriginal: idx,
+                });
+            }
+        }
+        resultados.sort((a, b) => {
+            if (b.resultado.puntuacion !== a.resultado.puntuacion) {
+                return b.resultado.puntuacion - a.resultado.puntuacion;
+            }
+            return a.ordenOriginal - b.ordenOriginal;
+        });
+        return resultados.slice(0, limite).map((item) => item.resultado);
+    }
+}
