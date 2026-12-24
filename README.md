@@ -87,6 +87,12 @@ y abre `http://localhost:8000`.
 
 Distribuido bajo licencia [MIT](LICENSE) © 2026 Genaro Aurelio Antonio Pacheco.
 
+## Uso y atribución
+
+Puedes usar este código bajo la licencia MIT, también en proyectos comerciales. La condición es conservar el aviso de copyright y el texto de la licencia. Si te sirve, se agradece una mención con enlace a [este repositorio](https://github.com/Gaap72/pregunta-docs-web).
+
+Los archivos llevan un encabezado de autoría y un identificador de origen (`gaap72-fp-7b53ed7855`) que solo sirve para reconocer copias: es texto fijo y no recopila ni envía datos. Más en [NOTICE](NOTICE) y [CITATION.cff](CITATION.cff).
+
 ---
 
 ## English
@@ -166,3 +172,9 @@ Serve the `docs/` folder with any static HTTP server (for example `python -m htt
 ### License
 
 [MIT](LICENSE) © 2026 Genaro Aurelio Antonio Pacheco.
+
+### Use and attribution
+
+You may use this code under the MIT License, including in commercial projects, as long as you keep the copyright notice and the license text. If you find it useful, a mention linking to [this repository](https://github.com/Gaap72/pregunta-docs-web) is appreciated.
+
+Files carry an authorship header and an origin identifier (`gaap72-fp-7b53ed7855`) whose only purpose is to recognize copies: it is fixed text and neither collects nor sends data. See [NOTICE](NOTICE) and [CITATION.cff](CITATION.cff).

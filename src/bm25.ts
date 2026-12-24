@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/pregunta-docs-web · gaap72-fp-7b53ed7855
 /**
  * Índice y búsqueda Okapi BM25 propio (k1 = 1.5, b = 0.75) sobre fragmentos.
  * Usa IDF no negativo ln(1 + (N - df + 0.5) / (df + 0.5)) para mantener

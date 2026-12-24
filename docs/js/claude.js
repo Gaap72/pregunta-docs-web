@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/pregunta-docs-web · gaap72-fp-7b53ed7855
 /**
  * Cliente para la API de Messages de Anthropic desde el navegador.
  * Construye bloques search_result con citas activadas, envía la petición

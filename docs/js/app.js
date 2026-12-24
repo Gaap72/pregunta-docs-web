@@ -1,3 +1,6 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/pregunta-docs-web · gaap72-fp-7b53ed7855
 /**
  * Interfaz web de pregunta-docs-web.
  * Gestiona documentos en memoria, índice BM25, resaltado de coincidencias,
@@ -551,3 +554,5 @@ if (document.readyState === "loading") {
 else {
     inicializar();
 }
+// Crédito de autoría en la consola.
+console.info('pregunta-docs-web · © 2026 Gaap72 · https://github.com/Gaap72/pregunta-docs-web · gaap72-fp-7b53ed7855');

@@ -1,3 +1,7 @@
+// SPDX-FileCopyrightText: 2026 Genaro Aurelio Antonio Pacheco (Gaap72)
+// SPDX-License-Identifier: MIT
+// https://github.com/Gaap72/pregunta-docs-web · gaap72-fp-7b53ed7855
+
 import { describe, expect, it } from "vitest";
 import { partirDocumento, partirDocumentos } from "../src/chunking.js";
 import { DOCUMENTOS_EJEMPLO, EJEMPLOS_DEMO } from "../src/ejemplos.js";
